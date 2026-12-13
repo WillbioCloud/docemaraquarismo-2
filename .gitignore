@@ -1,3 +1,11 @@
 node_modules/
 dist/
 *.tsbuildinfo
+
+# Vídeos do hero e dos peixes são distribuídos pelo Cloudinary.
+/public/media/hero/**/*.mov
+/public/media/hero/**/*.mp4
+/public/media/hero/**/*.webm
+/public/media/fish/**/*.mov
+/public/media/fish/**/*.mp4
+/public/media/fish/**/*.webm
