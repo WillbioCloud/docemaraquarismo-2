@@ -1,3 +1,34 @@
+.aquarium-region {
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* The sticky plane takes no space and ends at the bottom of Worlds. */
+.aquarium-window {
+  position: sticky;
+  top: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.aquarium-screen {
+  position: relative;
+  height: 100lvh;
+  overflow: hidden;
+  background: linear-gradient(130deg, #02131b, #0b4149);
+}
+
+.aquarium-tint {
+  --tint: .85;
+  background: linear-gradient(#030d14, transparent 72px, transparent calc(100% - 72px), #030d14),
+              rgb(3 13 20 / var(--tint));
+}
+
+.aquarium-stage .hero {
+  background: transparent;
+}
+
 .hero {
   isolation: isolate;
   height: 100svh;
@@ -6,8 +37,8 @@
 .aquarium,
 .aquarium-background,
 .aquarium-light,
-.aquarium img,
-.aquarium video {
+.aquarium-background img,
+.aquarium-background video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -17,7 +48,6 @@
 .aquarium {
   pointer-events: none;
   user-select: none;
-  background: linear-gradient(130deg, #02131b, #0b4149);
 }
 
 .aquarium-background img,
@@ -31,12 +61,12 @@
   top: -10%;
 }
 
-.aquarium video {
+.aquarium-background video {
   opacity: 0;
   transition: opacity .55s ease-out;
 }
 
-.aquarium video.is-ready { opacity: 1; }
+.aquarium-background video.is-ready { opacity: 1; }
 
 .aquarium-light {
   background: radial-gradient(ellipse at 61% 0%, #77fff810, transparent 54%);
@@ -109,7 +139,7 @@
   border-color: currentColor;
 }
 
-.hero:not(:has(video)) .aquarium-pause { display: none; }
+.aquarium-window:not(:has(video)) + .aquarium-stage .aquarium-pause { display: none; }
 
 .hero .hero-side { top: 38%; }
 .hero .hero-kicker { color: #a9c7ce; }

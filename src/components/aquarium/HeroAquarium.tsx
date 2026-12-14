@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, ChevronDown, Mouse, MoveRight, Pause, Play } from 'lucide-react'
 import { aquariumVideo, posterRoot } from '../../data/aquarium'
@@ -93,8 +93,9 @@ function HeroContent() {
   </>
 }
 
-export function HeroAquarium() {
-  const { hero, motion, playing, paused, setPaused } = useAquarium()
+export function HeroAquarium({ region }: { region: RefObject<HTMLDivElement | null> }) {
+  const { hero, motion, playing, paused, setPaused } = useAquarium(region)
+  const windowRef = useRef<HTMLDivElement>(null)
   const [poster, setPoster] = useState<string | null>(null)
   const posterLoaded = poster !== null
   const [blocked, setBlocked] = useState(false)
@@ -115,7 +116,9 @@ export function HeroAquarium() {
     let cancelled = false
     let dispose: (() => void) | undefined
     import('./cinema').then(({ mountCinema }) => {
-      if (!cancelled && hero.current) dispose = mountCinema(hero.current)
+      if (!cancelled && hero.current && windowRef.current) {
+        dispose = mountCinema(hero.current, windowRef.current)
+      }
     }).catch(error => console.warn('Aquário em modo simples', error))
     return () => {
       cancelled = true
@@ -124,24 +127,30 @@ export function HeroAquarium() {
   }, [cinematic, hero])
 
   return (
-    <div className="aquarium-stage" data-paused={motion && paused && !blocked}>
-      <section className="hero" ref={hero} aria-labelledby="aquarium-heading">
-        <div className="aquarium" aria-hidden="true">
+    <>
+      <div className="aquarium-window" ref={windowRef} aria-hidden="true">
+        <div className="aquarium-screen">
           <AquariumBackground playing={playing} enabled={motion && posterLoaded && !blocked}
             onPoster={setPoster} onFailure={blockPlayback} />
-          <div className="aquarium-light" />
-          <div className="hero-shade" />
-          {poster && <Hardscape poster={poster} />}
-          <div className="aquarium-shore" />
         </div>
-        <HeroContent />
-        {motion && !blocked && (
-          <button type="button" className="aquarium-pause" onClick={() => setPaused(!paused)}
-            aria-label={paused ? 'Reproduzir aquário' : 'Pausar aquário'}>
-            {paused ? <Play size={16} /> : <Pause size={16} />}
-          </button>
-        )}
-      </section>
-    </div>
+      </div>
+      <div className="aquarium-stage" data-paused={motion && paused && !blocked}>
+        <section className="hero" ref={hero} aria-labelledby="aquarium-heading">
+          <div className="aquarium" aria-hidden="true">
+            <div className="aquarium-light" />
+            <div className="hero-shade" />
+            {poster && <Hardscape poster={poster} />}
+            <div className="aquarium-shore" />
+          </div>
+          <HeroContent />
+          {motion && !blocked && (
+            <button type="button" className="aquarium-pause" onClick={() => setPaused(!paused)}
+              aria-label={paused ? 'Reproduzir aquário' : 'Pausar aquário'}>
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
+          )}
+        </section>
+      </div>
+    </>
   )
 }

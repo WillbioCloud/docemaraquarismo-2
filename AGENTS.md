@@ -24,6 +24,8 @@ Leia o SKILL.md e as referências pertinentes antes de usar cada skill. As sete 
 
 ## Composição e qualidade
 
+Regra definitiva da Missão 08.6 para a Home. Manter uma única instância de tank-light.webm do Hero ao fim de Dois mundos, sem buscar quadros com a rolagem. Observar .aquarium-region inteira e manter a reprodução ao passar sob benefícios e produtos sólidos. Mostrar o mesmo fundo em Explore seu universo e Dois mundos com #030d14 a 85% em toda a largura e bordas graduais. Nunca aplicar opacity às seções ou ao conteúdo. Manter manifesto, conteúdo editorial, newsletter e rodapé fora da região, sólidos. Preservar pausa manual e automática, poster responsivo, política estática móvel e limpeza na desmontagem. Testar continuidade temporal e isolamento visual nas duas direções.
+
 Desde a etapa 07.1, a direção da Home substitui o estudo das missões 04–06. Use apenas o vídeo principal do aquário com o disco já gravado, proporcional, responsivo, mudo, automático, em loop contínuo, com playsInline e poster. Não reintroduza peixes sobrepostos nem suas trajetórias. Use o primeiro plano de pedras e plantas à esquerda, com saída diagonal reversível e aproximação suave do fundo.
 
 Preserve logo, navegação, título, descrição e CTA em HTML React interativo. Camadas decorativas ficam fora da árvore de acessibilidade e não interceptam cliques. Garanta contraste, teclado, foco visível, controle de pausa e alternativa estática para movimento reduzido. Preserve a rolagem nativa e o acesso ao catálogo.

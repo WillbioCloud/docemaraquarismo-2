@@ -164,3 +164,23 @@ A borda próxima começa estável. Entre 4 e 70% do percurso desloca-se para bai
 - Um único vídeo local no build e zero no ensaio de CDN com URL fictícia, sem envio. Peso dos arquivos de vídeo ativos de 7.669.594 para 4.328.270 bytes. A economia potencial de 3.341.324 bytes considera vídeos integrais e não representa bytes efetivamente transferidos em cada sessão. Não houve uma segunda transferência do poster para o SVG. JS inicial gzip de 93,55 para 93,26 kB e módulo assíncrono de 45,31 para 45,18 kB.
 - [Teste de rolagem](media-lab/evidence/hero071/perfFinal.json) de oito segundos no Chrome headless local, sem gravação. Em 1440 × 900 o aquário perdeu 6 de 240 quadros e em 768 × 1024 nenhum de 240. Sem tarefas acima de 50 ms nas amostras. As perdas da missão anterior somavam cinco decodificadores, portanto não são diretamente comparáveis. Sem teste de Safari, Firefox, dispositivos móveis ou trackpad físicos.
 - Evidências locais ignoradas pelo Git. Sem novas dependências, upload, commit ou push. Aguardar aprovação explícita antes da 07.2. Não houve alteração na ambientação das seções seguintes, no header, na busca ou no comércio.
+
+## Missão 08.6 · 14/12/2026 · Continuidade audiovisual
+
+[Home](http://127.0.0.1:5173/) · [Percurso de 41,32 s, comparação e 22 capturas](http://127.0.0.1:5173/media-lab/evidence/086/index.html)
+
+Base 4013627, com a documentação da auditoria adicional ao código 999a594. O diagnóstico de interrupção na saída do Hero da 08.1 foi corrigido. Home.tsx delimita uma região compartilhada que termina em Dois mundos. HeroAquarium.tsx monta o único vídeo e o poster em plano sticky independente do palco. cinema.ts aproxima esse plano e move as pedras em separado. useAquarium.ts observa a região inteira. A mídia pausa quando a região deixa a tela e retoma do mesmo ponto ao voltar. Sem sincronizar currentTime com scroll.
+
+Em aquarium.css, Explore seu universo e Dois mundos mantêm a cor original #030d14 em wrappers completos a 85%, com transição para sólido nos 72 px das extremidades. O teste de 90% na mesma imagem deixou menos perceptível a água. Cards e containers não tiveram sua opacidade alterada. Em 1440 × 900, comparação de pixels com camada visível e desligada mostrou diferenças nas duas áreas e zero diferenças nas amostras de benefícios, produtos, manifesto, journal, newsletter e rodapé.
+
+Playwright em Chrome e Edge, 1920 × 1080, 1440 × 900, 1366 × 768, 768 × 1024 e 390 × 844. Uma solicitação WebM por visita animada, nenhuma na menor tela. Mesmo nó, sem buscas de tempo ou perda de cobertura, zoom reversível e pausa manual. Em Chrome 1440 o tempo passou de 3,16 s em categorias para 3,64 s em produtos e 4,11 s nos mundos. Pausou abaixo e retomou ao voltar. Aba oculta simulada pausou. Nas saídas para Água doce ficaram zero triggers, com um trigger e um vídeo ao retornar. No teste com handles de automação os contadores cresceram como na 08.1. Sem handles retidos, após cinco voltas com coleta forçada, estabilizaram em 784 nós e 278 listeners, ou 629 e 231 com movimento reduzido. Não é garantia de ausência de vazamentos prolongados.
+
+Chrome de produção local, percurso completo de ida e volta em 10 s por tamanho, sem gravação concorrente. Uma amostra por condição. CPU em segundos acumulados dos processos do navegador. Frequência de callbacks, não taxa física do monitor. [Antes](media-lab/evidence/086/BEFORE.json) · [Depois](media-lab/evidence/086/after.json) · [Verificações](media-lab/evidence/086/check.json)
+
+| Largura | CPU antes → depois | Hz antes → depois | Quadros perdidos antes → depois | Heap JS MB antes → depois |
+|---|---|---|---|---|
+| 1440 | 6,46 → 5,55 | 70,6 → 72,5 | 14/107 → 8/214 | 4,34 → 5,29 |
+| 768 | 3,05 → 3,15 | 75,0 → 75,1 | 0/102 → 0/213 | 4,53 → 4,55 |
+| 390 | 2,52 → 2,44 | 75,1 → 75,1 | sem vídeo | 3,83 → 3,84 |
+
+Nenhuma tarefa longa nos seis percursos. A mídia fica ativa por mais tempo. Sem inferir ganho geral de CPU. Distâncias de rolagem inalteradas. Build aprovado, JS inicial gzip 93,26 → 93,32 kB, CSS 6,37 → 6,48 kB e cinema 45,18 → 45,19 kB. Sem novas dependências ou mídias de produção. Não testados Safari, Firefox, dispositivos e trackpad físicos. A limitação preexistente em paisagem baixa da 08.1 permanece fora desta correção. Sem commit, push ou deploy.

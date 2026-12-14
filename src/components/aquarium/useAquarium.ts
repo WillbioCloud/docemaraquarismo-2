@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 type Device = Navigator & {
   deviceMemory?: number
   connection?: EventTarget & { saveData?: boolean; effectiveType?: string }
 }
 
-export function useAquarium() {
+export function useAquarium(region: RefObject<HTMLDivElement | null>) {
   const hero = useRef<HTMLElement>(null)
   const [visible, setVisible] = useState(false)
   const [motion, setMotion] = useState(false)
@@ -27,7 +27,8 @@ export function useAquarium() {
       onScreen = entry.isIntersecting
       updateVisibility()
     })
-    observer.observe(hero.current!)
+    // Keep decoding across the solid benefits and products between visible areas.
+    observer.observe(region.current!)
     updatePolicy()
     still.addEventListener('change', updatePolicy)
     connection?.addEventListener('change', updatePolicy)
@@ -38,7 +39,7 @@ export function useAquarium() {
       connection?.removeEventListener('change', updatePolicy)
       document.removeEventListener('visibilitychange', updateVisibility)
     }
-  }, [])
+  }, [region])
 
   return { hero, motion, paused, setPaused, playing: motion && visible && !paused }
 }

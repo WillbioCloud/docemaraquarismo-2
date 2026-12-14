@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function mountCinema(hero: HTMLElement) {
+export function mountCinema(hero: HTMLElement, viewport: HTMLElement) {
   const stage = hero.parentElement!
   const content = hero.querySelector<HTMLElement>('.hero-content')!
   const cue = hero.querySelector<HTMLElement>('.scroll-cue')!
@@ -27,7 +27,7 @@ export function mountCinema(hero: HTMLElement) {
       timeline.to(bank, { xPercent: -58, scale: 1.09, duration: .65, ease: 'sine.inOut' }, .04)
         .to(bank, { yPercent: 118, duration: .62, ease: 'power1.in' }, .08)
     }
-    timeline.to(hero.querySelector('.aquarium-background'), {
+    timeline.to(viewport.querySelector('.aquarium-background'), {
       scale: tablet ? 1.045 : 1.06, yPercent: -1.4, duration: .95, ease: 'sine.inOut',
     }, 0)
 
