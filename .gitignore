@@ -9,3 +9,16 @@ dist/
 /public/media/fish/**/*.mov
 /public/media/fish/**/*.mp4
 /public/media/fish/**/*.webm
+
+# Ensaios locais, originais e capturas de auditoria
+/media-lab/private/
+/media-lab/evidence/
+/audit-02/
+/media-lab/**/*.webm
+/media-lab/**/*.mp4
+/media-lab/**/*.mov
+/media-lab/**/*.mkv
+/media-lab/**/*.avi
+/public/media/hero/**/*.mkv
+/public/media/hero/**/*.avi
+/public/media/hero/**/intermediates/

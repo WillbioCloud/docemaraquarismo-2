@@ -1,0 +1,74 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Media Lab · Doce Mar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#06151e;color:#efffff;font:16px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:3vw}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between}small,a{color:#51e4d3;letter-spacing:.08em}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.055em;margin:4px 0 16px;font-weight:550}button,select{color:inherit;background:#112d38;border:1px solid #35505c;border-radius:7px;padding:10px;font:inherit;cursor:pointer;max-width:100%}button:hover,button[aria-pressed=true],#play{background:#56ecda;color:#051a22}#stage{aspect-ratio:16/9;position:relative;overflow:hidden;background:#041930;margin:18px 0;border-radius:10px}#stage>*{position:absolute;width:100%;height:100%;object-fit:contain}#stage .water{object-fit:cover}input{flex:1;min-width:110px;accent-color:#48e2d3}#info{color:#bdd0d5;white-space:pre-line}label{display:grid;gap:4px;color:#b3cbd3;font-size:13px}select{font-size:16px;color:white}details img{width:100%}summary{cursor:pointer}details{padding:16px 0;border-top:1px solid #28434b}output{font-variant-numeric:tabular-nums}
+</style>
+<script>if(location.port==='5183') location.replace('http://127.0.0.1:5184/')</script>
+<main><header><div><small>DOCE MAR　 /　 MISSÃO 03.1</small><h1>Media Lab</h1></div><a href="http://127.0.0.1:5173/media-lab/cinema.html">06 · Trajetórias ↗</a><a href="loop3.mp4">Integral · 3 voltas ↗</a></header>
+<div class="row"><label>Mídia<select id="pick"></select></label><label>Versão<select id="ver"></select></label><label>Fundo<select id="bg"><option>Aquário</option><option>Preto</option><option>Branco</option><option>Azul escuro</option></select></label></div>
+<div class="row" style="margin-top:12px"><label>Enquadramento<select id="ratio"><option>Natural</option><option>Desktop 16:9</option><option>Celular 390:844</option></select></label><label id="tankLabel">Vídeo de fundo<select id="tank"></select></label></div>
+<div id="group" style="margin-top:14px"><div class="row"><button id="four">A · 4 peixes</button><button id="three">B · 3 peixes</button><span id="layers" class="row"></span></div></div>
+<div id="stage"></div><div id="controls" class="row"><button id="play">Reproduzir</button><button id="prev" aria-label="Quadro anterior">−1</button><button id="next" aria-label="Próximo quadro">+1</button><input type="range" id="seek" min="0" value="0" step="1" aria-label="Quadro"><output id="clock"></output></div><p id="info"></p>
+<details><summary>Emenda do aquário · início e dois últimos quadros</summary><img src="ends.jpg" alt="Início e fim"><img src="bg.jpg" alt="Um quadro por segundo"></details>
+<p>Prova de recorte e escala. A montagem não representa a coreografia final. O avanço usa o tempo nominal do vídeo e pode variar um quadro. As versões estáticas permitem conferir o fallback.</p></main>
+<script type=module>
+const $=id=>document.getElementById(id),pick=$('pick'),ver=$('ver'),bg=$('bg'),stage=$('stage'),seek=$('seek'),play=$('play'),info=$('info'),files=["discus-primary","discus-secondary","angelfish-primary","angelfish-secondary"],sizes=await fetch('/sizes').then(r=>r.json())
+function options(el,list){el.replaceChildren(...list.map((t,i)=>new Option(t,i)))}
+options(pick,['Aquário','Discus principal','Discus secundário','Bandeira principal','Bandeira secundário','Composição conjunta','Poster do aquário','Oceano'])
+bg.add(new Option('Aquário original 60 fps'))
+const tanks=['tank-light.webm','tank-1920.webm','tank-1600.webm','tank-1280.webm','tank-900.webm','tank-1280.mp4','aquarium.webm','aquarium.mp4','0.webm','loop3.mp4','triple-46-299.mp4','triple-299-599.mp4']
+const titles=['1600 VP9 leve','1920 VP9','1600 VP9','1280 VP9','900 VP9 móvel','1280 MP4','1440 VP9 anterior','1440 MP4 anterior','Original 60 fps','3× integral','3× trecho 1,53–9,97 s','3× trecho 9,97–19,97 s'].map((x,i)=>x+' · '+(sizes[tanks[i]]/1e6).toFixed(2)+' MB')
+options($('tank'),titles)
+const checks=files.map((f,i)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=true;c.onchange=render;l.style.display='flex';l.append(c,pick.options[i+1].text);$('layers').append(l);return c})
+$('four').onclick=$('three').onclick=e=>{checks.forEach((c,i)=>c.checked=i!==0||e.currentTarget.id==='four');render()}
+$('ratio').onchange=$('tank').onchange=render
+let videos=[],main,fps,frame=0
+function versions(){let n=+pick.value;options(ver,n===0?titles:n<5?['Compacto VP9','Original verde','Anterior VP9','Compacto WebP','Anterior WebP']:n===5?['Compactos VP9','Anteriores VP9','Compactos WebP','Anteriores WebP']:['PNG original','WebP 1376','AVIF 1376','WebP 1024','AVIF 1024','WebP 720','AVIF 720']);frame=0;render()}
+function render(){
+const n=+pick.value,v=+ver.value,b=bg.selectedIndex,items=[]
+videos.forEach(x=>x.pause());videos=[];stage.replaceChildren();main=null;play.textContent='Reproduzir'
+bg.disabled=!n||n>5;stage.style.background=['#041930','#000','#fff','#041930'][b]
+const mobile=$('ratio').selectedIndex===2
+stage.style.aspectRatio=mobile?'390/844':!n&&!$('ratio').selectedIndex?'3/2':'16/9'
+stage.style.maxWidth=mobile?'340px':'none'
+stage.style.marginInline='auto'
+$('group').hidden=n!==5;$('tankLabel').hidden=!n||n>5||b!==0
+$('four').setAttribute('aria-pressed',checks.every(c=>c.checked))
+$('three').setAttribute('aria-pressed',checks.every((c,i)=>c.checked===(i!==0)))
+function add(name,water=false,pos){
+let video=/webm|mp4/.test(name),e=document.createElement(video?'video':'img')
+if(video){e.muted=true;e.playsInline=true;e.loop=true;videos.push(e);if(!main||(!water&&n!==5))main=e}
+if(water||!n){e.className='water';e.style.objectPosition=mobile?'74% center':'center';if(mobile)e.style.transform='scale(1.2)'}
+if(video&&water&&n===5)main=e
+if(pos)Object.assign(e.style,{left:pos[0]+'%',top:pos[1]+'%',width:pos[2]+'%',height:pos[3]+'%'})
+items.push([name,e]);e.onloadedmetadata=e.onload=()=>{if(e===main){seek.max=Math.round(e.duration*fps)-1;e.currentTime=Math.min(frame/fps,e.duration-1/fps)}else if(video)e.currentTime=frame/fps%e.duration;describe()}
+e.onerror=()=>info.textContent='Falha ao abrir '+name
+e.src=name;stage.append(e)
+}
+function describe(){info.textContent=items.map(([name,e])=>name+'  ·  '+(sizes[name]/1000).toFixed(1)+' kB  ·  '+(e.videoWidth||e.naturalWidth||'…')+' × '+(e.videoHeight||e.naturalHeight||'…')+(e.duration?'  ·  '+e.duration.toFixed(3)+' s  ·  '+(name==='0.webm'?60:tanks.includes(name)?30:24)+' fps':'')).join('\n')}
+const tank=n===0?tanks[v]:b===4?'0.webm':tanks[+$('tank').value]
+fps=!n||n===5&&(b===0||b===4)?tank==='0.webm'?60:30:24
+if(!n)add(tank)
+else if(n>5)add((n===6?'aquarium-poster':'ocean')+['.png','-1376.webp','-1376.avif','-1024.webp','-1024.avif','-720.webp','-720.avif'][v])
+else{
+if((!b||b===4)&&(n===5||v!==1))add(tank,true)
+function fish(i,compact,image){
+const [x,w]=[[76,560],[106,528],[102,496],[60,528]][i]
+let [left,top,size]=n===5?(mobile?[[4,14,76],[-4,46,57],[44,52,56],[0,4,44]]:[[34,22,43],[11,47,30],[63,50,32],[16,15,21]])[i]:[0,0,100]
+const width=size*(compact?w/768:1)
+const ratio=mobile?390/844:16/9
+const h=size*(compact?464:432)/768*ratio
+add((compact?'mini-':'')+files[i]+(image?'.webp':'.webm'),false,[left+(compact?size*x/768:0),top+(size-h)/2,width,h])
+}
+if(n===5)checks.forEach((c,i)=>{if(c.checked)fish(i,v===0||v===2,v>=2)})
+else if(v===1)add(n+'.webm')
+else fish(n-1,v===0||v===3,v>=3)
+}
+$('controls').style.display=main?'flex':'none';describe()
+}
+function pause(){videos.forEach(e=>e.pause());play.textContent='Reproduzir'}
+function move(k){pause();frame=Math.max(0,Math.min(+seek.max,k));videos.forEach(e=>{if(e.duration)e.currentTime=(frame/fps)%e.duration})}
+play.onclick=()=>{if(!main.paused)return pause();videos.forEach(e=>e.play().catch(()=>pause()));play.textContent='Pausar'}
+$('prev').onclick=()=>move(frame-1);$('next').onclick=()=>move(frame+1);seek.oninput=()=>move(+seek.value)
+setInterval(()=>{if(main&&main.duration){frame=Math.round(main.currentTime*fps);seek.value=frame;$('clock').textContent=main.currentTime.toFixed(2)+' s · '+frame}},60)
+pick.onchange=versions;ver.onchange=bg.onchange=render;versions()
+</script></html>

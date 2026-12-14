@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doce Mar · Estudo de repouso</title>
+<style>
+  body { margin:0; background:#02131b; color:white; font:14px system-ui }
+  iframe { display:block; width:100%; height:100dvh; border:0 }
+  nav { position:fixed; bottom:10px; left:10px; padding:5px; background:#02131bf5; border:1px solid #43757a; border-radius:18px }
+  button { font:inherit; border:0; color:white; background:transparent; border-radius:14px; padding:8px 12px; cursor:pointer }
+  button[aria-pressed=true] { background:#45e2d4; color:#02131b }
+  output { padding:0 8px; font-size:12px }
+  @media(max-width:700px){nav{display:none}}
+</style>
+<iframe title="Home em tamanho real" src="/"></iframe>
+<nav aria-label="Movimento de repouso">
+  <button aria-pressed="true">A · Só vídeos</button>
+  <button aria-pressed="false">B · Com oscilação</button>
+  <output></output>
+</nav>
+<script>
+  const frame = document.querySelector('iframe')
+  const buttons = document.querySelectorAll('button')
+  let variant = location.hash === '#B' ? 1 : 0
+  function select(index) {
+    variant = index
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)))
+    const doc = frame.contentDocument
+    let style = doc.getElementById('comparison')
+    if (!style) {
+      style = doc.createElement('style')
+      style.id = 'comparison'
+      doc.head.append(style)
+    }
+    style.textContent = index ? '' : '.fish-rest { animation: none !important }'
+    history.replaceState(null, '', index ? '#B' : '#A')
+  }
+  buttons.forEach((button, i) => button.onclick = () => select(i))
+  frame.onload = () => select(variant)
+  setInterval(() => {
+    const count = frame.contentDocument.querySelectorAll('video.is-ready').length
+    const status = count ? count + '/5 vídeos' : 'Estático ou carregando'
+    const output = document.querySelector('output')
+    if (output.value !== status) output.value = status
+  }, 500)
+</script>
+</html>

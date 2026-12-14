@@ -1,5 +1,5 @@
 export type Product = {id:string; name:string; brand:string; category:string; price:number; oldPrice?:number; image:string; description:string; featured?:boolean};
-export const media = {hero:'/images/hero/aquarium-poster.png', ocean:'/images/hero/ocean.png', heroVideoEnabled:false, videoWebm:'/media/hero/hero-aquarium.webm', videoMp4:'/media/hero/hero-aquarium.mp4'};
+export const media = {hero:'/images/hero/aquarium-poster.png', ocean:'/images/hero/ocean.png'};
 // Catálogo ilustrativo: nomes, marcas e preços não representam a oferta real da loja.
 export const products:Product[] = [
 {id:'filtro-canister-aqua',name:'Filtro Canister Aqua Flow 1200',brand:'Aqua Design',category:'Filtragem',price:489.90,oldPrice:569.90,image:'filter',description:'Filtragem para manter a água do seu aquário em movimento.',featured:true},

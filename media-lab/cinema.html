@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doce Mar · Estudo de trajetórias</title>
+<style>
+  body{margin:0;background:#04161e;color:#def2f5;font:14px system-ui}
+  iframe{display:block;width:100%;height:100dvh;border:0}
+  details{position:fixed;bottom:12px;left:12px;background:#061b25f5;border:1px solid #41646a;border-radius:16px;padding:12px;max-width:calc(100vw - 50px)}
+  summary{cursor:pointer;letter-spacing:.06em;color:#60ede4;font-weight:600}
+  label,section{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap}
+  button,select{border-radius:8px;background:#153741;color:inherit;border:1px solid #41646a;padding:7px;cursor:pointer}
+  button:hover,button[aria-pressed=true]{background:#52e5d5;color:#031b23}
+  input{accent-color:#30daca}input[type=range]{flex:1}
+  small{display:block;margin-top:8px;color:#bcd5dc}
+</style>
+<iframe title="Prévia da Home" src="/"></iframe>
+<details open>
+  <summary>Doce Mar · Trajetórias</summary>
+  <label>Progresso <input type="range" min="0" max="100" value="0" step=".1"><output>0%</output></label>
+  <section><button id="start">Início</button><button id="play">Reproduzir</button><button id="end">Final</button>
+    <select aria-label="Velocidade"><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option></select></section>
+  <section><button id="compare" aria-pressed="false">Ver original</button><button id="all">Todos</button></section>
+  <div id="fish"></div>
+  <small>Carregando a prévia…</small>
+</details>
+<script type="module">
+const $ = selector => document.querySelector(selector)
+const frame = $('iframe')
+const slider = $('input')
+const names = ['Disco principal','Bandeira principal','Disco secundário','Bandeira secundário']
+const boxes = names.map((name,i)=>{
+  const label = document.createElement('label')
+  label.innerHTML = '<input type="checkbox" checked>'+name+' <button>Isolar</button>'
+  $('#fish').append(label)
+  label.querySelector('button').onclick = () => { boxes.forEach((box,j)=>box.checked=i===j); updateFish() }
+  label.onchange = updateFish
+  return label.querySelector('input')
+})
+function updateFish(){
+  frame.contentDocument.querySelectorAll('.fish-position').forEach((el,i)=>el.style.visibility=boxes[i].checked?'':'hidden')
+}
+$('#all').onclick = () => { boxes.forEach(box=>box.checked=true); updateFish() }
+let playing=false, last=0, original=null
+function stop(){playing=false;$('#play').textContent='Reproduzir'}
+function range(){
+  const hero=frame.contentDocument.querySelector('.cinematic .hero')
+  return hero ? hero.parentElement.offsetHeight - hero.offsetHeight*.57 : 0
+}
+function seek(value){
+  const distance=range()
+  if(!distance)return stop()
+  frame.contentWindow.scrollTo({top:value*distance/100,behavior:'instant'})
+  slider.value=value
+  $('output').value=Math.round(value)+'%'
+}
+function compare(value){
+  original=value
+  $('#compare').setAttribute('aria-pressed',String(value!==null))
+  $('#compare').textContent=value===null?'Ver original':'Voltar à trajetória'
+}
+$('#compare').onclick=()=>{
+  stop()
+  if(original===null){compare(+slider.value);seek(0)}
+  else{seek(original);compare(null)}
+}
+slider.oninput=()=>{stop();compare(null);seek(+slider.value)}
+$('#start').onclick=()=>{stop();compare(null);seek(0)}
+$('#end').onclick=()=>{stop();compare(null);seek(100)}
+function tick(now){
+  if(!playing)return
+  const next=Math.min(100,+slider.value+(now-last)*Number($('select').value)/100)
+  last=now
+  seek(next)
+  if(next>=100)stop()
+  else requestAnimationFrame(tick)
+}
+$('#play').onclick=()=>{
+  if(playing)return stop()
+  compare(null)
+  if(+slider.value>=100)seek(0)
+  playing=true;last=performance.now();$('#play').textContent='Parar'
+  requestAnimationFrame(tick)
+}
+setInterval(()=>{
+  const distance=range()
+  $('small').textContent=distance?'Feche o painel para inspecionar a cena.':'Prévia estática, pausada ou carregando.'
+  if(!distance){stop();return}
+  if(!playing&&original===null){
+    slider.value=Math.min(100,frame.contentWindow.scrollY/distance*100)
+    $('output').value=Math.round(+slider.value)+'%'
+  }
+  updateFish()
+},300)
+</script>
+</html>
