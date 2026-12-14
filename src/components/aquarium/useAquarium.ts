@@ -42,18 +42,3 @@ export function useAquarium() {
 
   return { hero, motion, paused, setPaused, playing: motion && visible && !paused }
 }
-
-// Test a decoded frame once. Some decoders support VP9 but ignore its alpha plane.
-export function hasTransparency(video: HTMLVideoElement) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 16
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return false
-  try {
-    ctx.drawImage(video, 0, 0, 16, 16)
-    const pixels = ctx.getImageData(0, 0, 16, 16).data
-    return pixels[3] < 16 && pixels[(8 * 16 + 8) * 4 + 3] > 100
-  } catch {
-    return false
-  }
-}

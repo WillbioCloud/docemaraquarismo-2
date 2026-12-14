@@ -6,12 +6,8 @@
 .aquarium,
 .aquarium-background,
 .aquarium-light,
-.aquarium-fish,
 .aquarium img,
-.aquarium video,
-.fish-trajectory,
-.fish-rest,
-.fish-facing {
+.aquarium video {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -46,9 +42,29 @@
   background: radial-gradient(ellipse at 61% 0%, #77fff810, transparent 54%);
 }
 
-.aquarium-fish { isolation: isolate; }
+.aquarium-foreground {
+  position: absolute;
+  left: -1%;
+  bottom: -5.5%;
+  width: min(42vw, 62svh, 670px);
+  transform-origin: 22% 90%;
+}
 
-.fish-trajectory { --rest-weight: 1; --drift: running; }
+.aquarium-foreground svg {
+  display: block;
+  width: 100%;
+  filter: saturate(.85) brightness(.84) blur(.65px);
+  mask-image: linear-gradient(to right, black 76%, transparent 99%);
+}
+
+.aquarium-foreground::after {
+  content: "";
+  position: absolute;
+  inset: 63% 0 0;
+  background: linear-gradient(transparent, #01121ced);
+  mask-image: linear-gradient(to right, black 60%, transparent);
+}
+
 .aquarium-shore {
   position: absolute;
   inset: 44% 0 0;
@@ -62,7 +78,7 @@
   .aquarium-stage:is(.cinematic, [data-paused="true"])::after {
     content: "";
     display: block;
-    height: min(72svh, 778px);
+    height: min(52svh, 562px);
   }
   .aquarium-stage:is(.cinematic, [data-paused="true"]) .hero {
     position: sticky;
@@ -71,40 +87,6 @@
 }
 
 .aquarium-stage :focus-visible { outline: 2px solid white; outline-offset: 4px; }
-
-.fish-position {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--w);
-  transform: translate(-50%, -50%);
-}
-
-.fish-facing[data-facing="left"] { transform: scaleX(-1); }
-.fish-facing img { transition: opacity .55s ease-out; }
-.fish-facing:has(.is-ready) img { opacity: 0; }
-
-/* The future trajectory can ease --rest-weight from 1 to 0 without resetting phase. */
-@media (prefers-reduced-motion: no-preference) and (min-width: 701px) {
-  .fish-rest:has(video.is-ready) {
-    animation-name: rest-horizontal, rest-vertical;
-    animation-duration: var(--period-x), var(--period-y);
-    animation-delay: var(--rest-delay);
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-    animation-play-state: var(--rest-state, var(--drift));
-  }
-}
-
-@keyframes rest-horizontal {
-  0%, 100% { translate: calc(-1 * var(--rest-x) * var(--rest-weight, 1)) 0; }
-  50% { translate: calc(var(--rest-x) * var(--rest-weight, 1)) 0; }
-}
-
-@keyframes rest-vertical {
-  0%, 100% { transform: translateY(calc(-1 * var(--rest-y) * var(--rest-weight, 1))); }
-  50% { transform: translateY(calc(var(--rest-y) * var(--rest-weight, 1))); }
-}
 
 .aquarium-pause {
   display: grid;
@@ -135,15 +117,11 @@
 #explorar { scroll-margin-top: 85px; }
 
 @media (max-width: 1050px), (max-aspect-ratio: 6/5) {
-  .fish-position {
-    left: var(--tx);
-    top: var(--ty);
-    width: var(--tw);
-  }
+  .aquarium-foreground { width: min(60vw, 55svh); bottom: -1.5%; }
   .hero .hero-side { display: none; }
   .hero .hero-bottom { display: none; }
   .aquarium-pause { bottom: 36px; }
-  .aquarium-background :is(img, video) { object-position: 43% center; }
+  .aquarium-background :is(img, video) { object-position: 61% center; }
   .hero .hero-shade {
     background: linear-gradient(90deg, #00111bf2, #00111ba8 46%, transparent 85%),
                 linear-gradient(#00111b85, transparent 24%, transparent 75%, #00111bc9);
@@ -152,11 +130,7 @@
 
 @media (max-width: 700px) {
   .aquarium-background img { object-position: 79% center; }
-  .fish-position {
-    left: var(--mx);
-    top: var(--my);
-    width: var(--mw);
-  }
+  .aquarium-foreground { width: min(63vw, 33svh); bottom: -1%; }
   .hero .hero-content { top: 53%; transform: translateY(-33%); }
   .hero .hero-shade {
     background: linear-gradient(90deg, #00111bab, transparent 92%),

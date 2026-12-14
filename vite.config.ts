@@ -5,26 +5,26 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'HERO_VIDEO_')
-  const ids = ['tank', 'discus-primary', 'angelfish-primary', 'discus-secondary', 'angelfish-secondary']
-  const videos = Object.fromEntries(ids.map(id => [
-    id, env['HERO_VIDEO_' + id.toUpperCase().replaceAll('-', '_')],
-  ]))
-  const remote = Object.keys(env).length > 0
-  if (remote && !Object.values(videos).every(url =>
-    /^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/.+\.webm$/i.test(url))) {
-    throw new Error('Configure as cinco URLs WebM do Cloudinary para o Hero.')
+  const tank = env.HERO_VIDEO_TANK
+  if (tank && !/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/.+\.webm$/i.test(tank)) {
+    throw new Error('Configure HERO_VIDEO_TANK com a URL WebM do aquário no Cloudinary.')
   }
 
   return {
-    define: { __HERO_VIDEOS__: JSON.stringify(remote ? videos : null) },
-    build: { copyPublicDir: !remote },
-    plugins: [react(), remote && {
+    define: { __HERO_VIDEO__: JSON.stringify(tank || null) },
+    build: { copyPublicDir: false },
+    plugins: [react(), {
       name: 'exclude-local-hero-videos',
       apply: 'build',
       writeBundle({ dir }) {
         cpSync(resolve('public'), resolve(dir!), {
           recursive: true,
-          filter: path => !/[\\/]media[\\/](hero|fish)[\\/].*\.(webm|mp4|mov|avi|mkv)$/i.test(path),
+          filter(path) {
+            // Keep archived variants in the local Media Lab, outside production.
+            const file = path.replaceAll('\\', '/')
+            if (file.endsWith('/media/hero/background/tank-light.webm')) return !tank
+            return !/\/media\/(?:hero\/(?:fish|fallbacks|background\/.*\.(?:webm|mp4|mov|avi|mkv))|fish)$/i.test(file)
+          },
         })
       },
     }],

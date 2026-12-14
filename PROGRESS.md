@@ -6,14 +6,14 @@
 - Catálogo demonstrativo centralizado, busca e filtros de categoria sincronizados à URL, ordenação, páginas de produto, categorias e universos.
 - Carrinho e favoritos persistentes no navegador, quantidade e remoção; checkout demonstrativo sem cobrança ou dados de cartão.
 - Interfaces demonstrativas de login/cadastro, conteúdo, contato e página 404.
-- Missão 05 aprovada tecnicamente. Missão 06 em avaliação. A composição A mantém o disco do fundo e quatro peixes independentes com repouso B. Ver [fontes e lista para publicação](ASSETS.md).
+- Etapa 07.1 em avaliação. O Hero mantém o disco gravado e usa apenas um vídeo, com pedras e plantas no primeiro plano. Ver [fontes para publicação](ASSETS.md). As seções 04 a 06 abaixo registram os estudos anteriores.
 
 ## Decisões e limitações
 - A comparação comercial está em [AUDIT.md](AUDIT.md). Informações comerciais, marcas e preços são fictícios e identificados como demonstrativos.
 - Imagens de produtos são ilustrações CSS provisórias. As imagens geradas são referências visuais, não fotos de estoque real.
 - Carrinho é uma página, não drawer; checkout é um formulário simplificado, não seis etapas; login não é autenticação. A rota de marcas ainda não é uma experiência de marcas e algumas rotas são aproximações do catálogo.
 - Ainda faltam mega menus, filtros completos, busca por marca dedicada, paginação, galeria, builder, comparador, conteúdo técnico validado, integração backend, foco em modais, dados estruturados completos, metadados dinâmicos completos e testes automatizados.
-- A Missão 04 usa as cópias aprovadas, sem GSAP, renderizadores ou processamento de chroma key no cliente. Não há trajetórias de scroll ou deslocamento de repouso.
+- A Home usa GSAP e ScrollTrigger sob demanda. Vídeos independentes de peixes, máscaras de chroma key e renderizadores não participam da cena atual.
 - Conteúdo e políticas institucionais dependem de confirmação da loja; nenhum pagamento ou pedido real é processado.
 
 ## Arquivos principais
@@ -144,3 +144,23 @@ Playwright em Chrome e Edge, React StrictMode no desenvolvimento e prévia de pr
 Testados roda simulada, PageDown, Home, interrupção, reversão parcial e total, redimensionamento, pausa e retomada pelo teclado, acesso ao catálogo e volta. Mesma instância do fundo sem buscas de tempo no trecho de teste. Corrigida a restauração de #explorar após montagem da área sticky. A faixa de categorias voltou a 85 px do topo nos dois navegadores. Um ScrollTrigger na Home, zero no catálogo e na pausa, um após retorno. Oito animações CSS de repouso ao voltar ao topo. Controles do laboratório validados nos dois navegadores. Chrome também verificou foco dos links, pausa fora de vista e falha de um vídeo com os quatro restantes ativos.
 
 No teste desktop do build final houve 16 URLs distintas na 05 e 17 na 06. Foram 18 e 17 requisições totais respectivamente, incluindo repetições de vídeo. Em celular, movimento reduzido e economia de dados simulados, nenhuma requisição de vídeo ou módulo cinematográfico. A resposta 404 da matriz foi identificada no Chrome como /favicon.ico, fora do escopo do Hero. As cinco mídias carregaram. Firefox, Safari, trackpad e barra de rolagem físicos e aparelhos reais não testados. Sem mudança nos assets ou URLs de publicação. Nenhum upload, commit ou push. Aguardar aprovação visual e técnica antes da Missão 07.
+
+## Etapa 07.1 · 14/12/2026 · Hero em avaliação visual
+
+[Home](http://127.0.0.1:5173/) · [Antes e depois](http://127.0.0.1:5173/media-lab/evidence/hero071/index.html) · [Gravação de 28,72 s](http://127.0.0.1:5173/media-lab/evidence/hero071/demo.webm)
+
+A revisão visual da Missão 06 substituiu a composição de quatro peixes independentes. Foram retirados do Hero os vídeos sobrepostos, fallbacks por animal, verificação de alpha em canvas, fila, fases, repouso e trajetórias. O vídeo original do aquário mantém o disco gravado e a reprodução contínua. Os estudos de peixes das etapas anteriores são históricos. Usar a galeria acima para comparar as versões.
+
+### Primeiro plano e câmera
+
+O acervo local não continha um arquivo transparente de hardscape. O componente Hardscape usa uma máscara SVG desenhada no contorno das folhas e pedras do próprio poster, com uma gradação de sombra, suavização das bordas e espelhamento. É uma solução provisória vinculada ao enquadramento da foto, com textura que também aparece à direita. Pode receber um asset dedicado sem mudar a timeline. Nas primeiras capturas de notebook as folhas tocavam o texto. O ajuste final abaixou e reduziu o conjunto. No tablet o enquadramento horizontal foi aproximado do disco gravado.
+
+A borda próxima começa estável. Entre 4 e 70% do percurso desloca-se para baixo e para a esquerda com curvas diferentes em cada eixo e aumento de 9%. O aquário avança até 6% no desktop e 4,5% no tablet, com desvio vertical de 1,4%. A rolagem reversa desfaz a aproximação. O trecho sticky caiu de 72 para 52 svh, com limite de 562 px. A sombra inferior se mistura à faixa de benefícios. Em celular ou movimento reduzido a composição permanece estática.
+
+### Validação
+
+- Chrome e Edge com Playwright em 1920 × 1080, 1440 × 900, 1366 × 768, 768 × 1024 e 390 × 844. Capturas no início, 25%, 50%, 75%, 100% e retorno ao topo. A referência no celular é a rolagem nativa de uma altura do Hero. [Dados das trajetórias e requisições](media-lab/evidence/hero071/matrix.json).
+- Pausa e retomada por teclado, pausa fora da área visível, âncora, catálogo e retorno com um único ScrollTrigger. Falhas de vídeo e bloqueio de autoplay simulados mantiveram o poster. Sem solicitações WebM ou do módulo de cinema em economia de dados e movimento reduzido.
+- Um único vídeo local no build e zero no ensaio de CDN com URL fictícia, sem envio. Peso dos arquivos de vídeo ativos de 7.669.594 para 4.328.270 bytes. A economia potencial de 3.341.324 bytes considera vídeos integrais e não representa bytes efetivamente transferidos em cada sessão. Não houve uma segunda transferência do poster para o SVG. JS inicial gzip de 93,55 para 93,26 kB e módulo assíncrono de 45,31 para 45,18 kB.
+- [Teste de rolagem](media-lab/evidence/hero071/perfFinal.json) de oito segundos no Chrome headless local, sem gravação. Em 1440 × 900 o aquário perdeu 6 de 240 quadros e em 768 × 1024 nenhum de 240. Sem tarefas acima de 50 ms nas amostras. As perdas da missão anterior somavam cinco decodificadores, portanto não são diretamente comparáveis. Sem teste de Safari, Firefox, dispositivos móveis ou trackpad físicos.
+- Evidências locais ignoradas pelo Git. Sem novas dependências, upload, commit ou push. Aguardar aprovação explícita antes da 07.2. Não houve alteração na ambientação das seções seguintes, no header, na busca ou no comércio.
