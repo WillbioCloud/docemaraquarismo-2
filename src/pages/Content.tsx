@@ -1,8 +1,242 @@
-import {useState} from 'react';import {Link,useParams} from 'react-router-dom';import {ArrowRight,ArrowUpRight} from 'lucide-react';import {media,products} from '../data/catalog';import {ProductCard} from '../components/ProductCard';
-export function Universe({salt=false}:{salt?:boolean}){let title=salt?'Água salgada':'Água doce';return <><section className="universe-hero" style={{backgroundImage:`linear-gradient(90deg,#03121dec 5%,transparent),url(${salt?media.ocean:media.hero})`}}><div className="container"><div className="eyebrow"><span></span> EXPLORE UM NOVO MUNDO</div><h1>{title}<em>.</em></h1><p>{salt?'Descubra as cores, os detalhes e a imensidão do oceano.':'Um pequeno pedaço da natureza, vivo dentro de casa.'}</p><Link className="button primary" to="/produtos">Explorar produtos <ArrowRight size={17}/></Link></div></section><section className="section container"><div className="section-head"><div><div className="eyebrow"><span></span> ENCONTRE SEU ELEMENTO</div><h2>Um universo de possibilidades.</h2><p>Inspire-se para criar o seu próprio mundo.</p></div></div><div className="products-grid">{products.slice(0,4).map(p=><ProductCard product={p} key={p.id}/>)}</div><p className="demo-note">Produtos e preços demonstrativos. A compatibilidade deve ser validada com um especialista.</p></section></>}
-export function About(){return <><section className="universe-hero" style={{backgroundImage:`linear-gradient(90deg,#03121df5,transparent),url(${media.hero})`}}><div className="container"><div className="eyebrow"><span></span> SOBRE A DOCE MAR</div><h1>Um universo vivo<br/><em>dentro de casa.</em></h1><p>A beleza da vida está nos detalhes. E cada aquário é um mundo esperando para ser descoberto.</p><Link className="button primary" to="/produtos">Explore esse universo <ArrowRight size={17}/></Link></div></section><section className="section container prose"><div className="eyebrow"><span></span> NOSSA INSPIRAÇÃO</div><h2>Mais do que observar.<br/>É sentir a vida acontecer.</h2><p>Uma experiência criada para aproximar pessoas do fascinante universo do aquarismo. Explore, descubra e encontre inspiração para cuidar do seu mundo aquático.</p><p className="demo-note">Conteúdo institucional ilustrativo, sujeito à validação pela Doce Mar.</p></section></>}
-const articles=[['primeiro-aquario','Como começar seu primeiro aquário'],['agua-doce-ou-salgada','Água doce ou salgada: por onde começar?'],['ciclagem','O equilíbrio começa com a ciclagem']];
-export function Blog(){return <main className="container simple-page"><div className="eyebrow"><span></span> CONHECIMENTO QUE FLORESCE</div><h1>Mergulhe no aquarismo<span>.</span></h1><p>Inspiração para acompanhar cada etapa da sua jornada.</p><div className="journal-grid">{articles.map(([slug,title],i)=><Link to={'/blog/'+slug} key={slug}><div style={{backgroundImage:`url(${i===1?media.ocean:media.hero})`}}/><small>GUIA DE AQUARISMO</small><h3>{title} <ArrowUpRight size={19}/></h3></Link>)}</div></main>}
-export function Article(){const {slug}=useParams();const item=articles.find(x=>x[0]===slug);return <main className="container simple-page prose"><div className="eyebrow"><span></span> GUIA DE AQUARISMO</div><h1>{item?.[1]||'Conteúdo'}<span>.</span></h1><p>Planejar é o primeiro passo para criar um ambiente aquático. Pesquise as necessidades das espécies e dos equipamentos antes de começar.</p><p>Este conteúdo é introdutório e demonstrativo. Consulte fontes especializadas e profissionais qualificados para orientações adequadas ao seu aquário.</p><Link className="text-link" to="/blog">VOLTAR AOS CONTEÚDOS <ArrowRight size={16}/></Link></main>}
-export function Account({register=false}:{register?:boolean}){const [sent,setSent]=useState(false);return <main className="container simple-page narrow"><div className="eyebrow"><span></span> MINHA CONTA</div><h1>{register?'Criar conta':'Bem-vindo de volta'}<span>.</span></h1><form className="form-panel" onSubmit={e=>{e.preventDefault();setSent(true)}}><p>Área demonstrativa. Não há autenticação ou cadastro real.</p>{register&&<label>Nome<input required placeholder="Seu nome"/></label>}<label>E-mail<input required type="email" placeholder="seu@email.com"/></label><label>Senha demonstrativa<input required type="password" placeholder="Não use sua senha real"/></label><button className="button primary">{register?'Cadastrar':'Entrar'} <ArrowRight size={17}/></button>{sent&&<p>Esta função ainda não está conectada a um serviço de autenticação.</p>}<Link to={register?'/login':'/cadastro'} className="text-link">{register?'JÁ TENHO CONTA':'CRIAR UMA CONTA'} <ArrowRight size={16}/></Link></form></main>}
-export function Contact(){return <main className="container simple-page narrow"><div className="eyebrow"><span></span> ESTAMOS AQUI</div><h1>Vamos conversar<span>.</span></h1><p>Os canais de atendimento serão disponibilizados após a integração com a loja.</p><Link to="/sobre" className="text-link">CONHEÇA A DOCE MAR <ArrowRight size={17}/></Link></main>}
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from 'lucide-react';
+import { products } from '../data/catalog';
+import { buildWhatsAppUrl, optimizedStill, storeConfig } from '../data/storeConfig';
+import { ProductCard } from '../components/ProductCard';
+
+export function Universe({ salt = false }: { salt?: boolean }) {
+  const title = salt ? 'Água salgada' : 'Água doce';
+  const filtered = products.filter(p => p.universe === (salt ? 'salgada' : 'doce') || p.universe === 'ambos');
+
+  return (
+    <>
+      <section
+        className="universe-hero"
+        style={{
+          backgroundImage: `linear-gradient(90deg,#03121dec 5%,transparent),${optimizedStill(salt ? 'ocean' : 'hero')}`,
+        }}
+      >
+        <div className="container">
+          <div className="eyebrow">
+            <span></span> EXPLORE UM NOVO MUNDO
+          </div>
+          <h1>
+            {title}
+            <em>.</em>
+          </h1>
+          <p>
+            {salt
+              ? 'Corais, anêmonas, peixes marinhos, invertebrados e equipamentos selecionados para o seu reef.'
+              : 'Plantas, equipamentos e cuidados para criar um pedaço da natureza vivo dentro de casa.'}
+          </p>
+          <Link className="button primary" to="/produtos">
+            Ver vitrine completa <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+      <section className="section container">
+        <div className="section-head">
+          <div>
+            <div className="eyebrow">
+              <span></span> SELEÇÃO {title.toUpperCase()}
+            </div>
+            <h2>Um universo de possibilidades.</h2>
+            <p>Confira os itens disponíveis para {title.toLowerCase()} e fale conosco para validar compatibilidade.</p>
+          </div>
+        </div>
+        <div className="products-grid">
+          {filtered.slice(0, 8).map(p => (
+            <ProductCard product={p} key={p.id} />
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function About() {
+  return (
+    <>
+      <section
+        className="universe-hero"
+        style={{
+          backgroundImage: `linear-gradient(90deg,#03121df5,transparent),${optimizedStill('hero')}`,
+        }}
+      >
+        <div className="container">
+          <div className="eyebrow">
+            <span></span> SOBRE A DOCE MAR
+          </div>
+          <h1>
+            Um universo vivo<br />
+            <em>dentro de casa.</em>
+          </h1>
+          <p>A beleza da vida está nos detalhes. E cada aquário é um mundo esperando para ser descoberto.</p>
+          <Link className="button primary" to="/produtos">
+            Explore esse universo <ArrowRight size={17} />
+          </Link>
+        </div>
+      </section>
+      <section className="section container prose">
+        <div className="eyebrow">
+          <span></span> NOSSA INSPIRAÇÃO
+        </div>
+        <h2>
+          Mais do que observar.<br />É sentir a vida acontecer.
+        </h2>
+        <p>
+          A Doce Mar Aquarismo conecta aquaristas iniciantes e experientes a corais, anêmonas, peixes, invertebrados, plantas e equipamentos selecionados com transparência técnica e atendimento próximo.
+        </p>
+        <Link to="/contato" className="text-link">
+          FALAR COM A DOCE MAR <ArrowRight size={16} />
+        </Link>
+      </section>
+    </>
+  );
+}
+
+const articles = [
+  ['primeiro-aquario', 'Como começar seu primeiro aquário'],
+  ['agua-doce-ou-salgada', 'Água doce ou salgada: por onde começar?'],
+  ['ciclagem', 'O equilíbrio começa com a ciclagem'],
+];
+
+export function Blog() {
+  return (
+    <main className="container simple-page">
+      <div className="eyebrow">
+        <span></span> CONHECIMENTO QUE FLORESCE
+      </div>
+      <h1>
+        Mergulhe no aquarismo<span>.</span>
+      </h1>
+      <p>Guias práticos para acompanhar cada etapa da sua jornada.</p>
+      <div className="journal-grid">
+        {articles.map(([slug, title], i) => (
+          <Link to={'/blog/' + slug} key={slug}>
+            <div style={{ backgroundImage: optimizedStill(i === 1 ? 'ocean' : 'hero') }} />
+            <small>GUIA DE AQUARISMO</small>
+            <h3>
+              {title} <ArrowUpRight size={19} />
+            </h3>
+          </Link>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+export function Article() {
+  const { slug } = useParams();
+  const item = articles.find(x => x[0] === slug);
+  return (
+    <main className="container simple-page prose">
+      <div className="eyebrow">
+        <span></span> GUIA DE AQUARISMO
+      </div>
+      <h1>
+        {item?.[1] || 'Conteúdo'}
+        <span>.</span>
+      </h1>
+      <p>
+        Planejar é o primeiro passo para criar um ambiente aquático saudável. Avalie o volume do aquário, a iluminação, a circulação e a compatibilidade entre espécies antes de introduzir novos animais.
+      </p>
+      <p>
+        Ficou com alguma dúvida sobre parâmetros, ciclagem ou escolha de corais e peixes? Nossa equipe pode ajudar você a montar a combinação ideal.
+      </p>
+      <Link className="text-link" to="/blog">
+        VOLTAR AOS CONTEÚDOS <ArrowRight size={16} />
+      </Link>
+    </main>
+  );
+}
+
+export function Account({ register = false }: { register?: boolean }) {
+  return (
+    <main className="container simple-page narrow">
+      <div className="eyebrow">
+        <span></span> ATENDIMENTO DIRETO
+      </div>
+      <h1>
+        {register ? 'Faça seu pedido sem cadastro' : 'Pedidos rápidos no WhatsApp'}
+        <span>.</span>
+      </h1>
+      <div className="form-panel">
+        <p>
+          Você não precisa criar conta nem senha para comprar na Doce Mar. Monte sua seleção no carrinho e envie direto para o nosso WhatsApp.
+        </p>
+        <Link className="button primary" to="/produtos">
+          Explorar vitrine <ArrowRight size={17} />
+        </Link>
+      </div>
+    </main>
+  );
+}
+
+export function Contact() {
+  const [message, setMessage] = useState('');
+  const directWa = buildWhatsAppUrl(
+    message.trim() || 'Olá, Doce Mar Aquarismo! Gostaria de tirar uma dúvida sobre a vitrine.'
+  );
+
+  return (
+    <main className="container simple-page narrow">
+      <div className="eyebrow">
+        <span></span> ESTAMOS AQUI
+      </div>
+      <h1>
+        Vamos conversar<span>.</span>
+      </h1>
+      <p>Tire dúvidas sobre espécies, disponibilidade, reservas sob encomenda ou envio.</p>
+
+      <div className="contact-cards">
+        <a
+          href={storeConfig.instagramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="contact-card"
+        >
+          <Instagram size={22} />
+          <div>
+            <strong>Instagram</strong>
+            <span>{storeConfig.instagramHandle}</span>
+          </div>
+          <ArrowUpRight size={18} />
+        </a>
+        {directWa && (
+          <a href={directWa} target="_blank" rel="noopener noreferrer" className="contact-card">
+            <MessageCircle size={22} />
+            <div>
+              <strong>WhatsApp da loja</strong>
+              <span>Atendimento direto para pedidos e dúvidas</span>
+            </div>
+            <ArrowUpRight size={18} />
+          </a>
+        )}
+      </div>
+
+      <form
+        className="form-panel"
+        onSubmit={e => {
+          e.preventDefault();
+          if (directWa) window.open(directWa, '_blank', 'noopener,noreferrer');
+          else window.open(storeConfig.instagramUrl, '_blank', 'noopener,noreferrer');
+        }}
+      >
+        <h2>Envie uma mensagem rápida</h2>
+        <label>
+          Como podemos ajudar?
+          <input
+            value={message}
+            onChange={e => setMessage(e.target.value)}
+            placeholder="Ex.: Quero saber sobre corais LPS fáceis para aquário de 120L..."
+          />
+        </label>
+        <button type="submit" className="button primary">
+          <MessageCircle size={18} /> {directWa ? 'Abrir no WhatsApp' : 'Chamar no Instagram'}
+        </button>
+      </form>
+    </main>
+  );
+}
