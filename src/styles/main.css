@@ -52,7 +52,7 @@
 @keyframes hero-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 
 .header-enter{animation:header-in .48s cubic-bezier(.22,1,.36,1) both}
-.route-view{animation:page-fade .32s ease-out both}
+.route-view{animation:page-fade .36s ease-out .1s both}
 .hero-content>.hero-kicker{animation:hero-rise .52s cubic-bezier(.22,1,.36,1) .06s both}
 .hero-content>h1{animation:hero-rise .58s cubic-bezier(.22,1,.36,1) .14s both}
 .hero-content>p{animation:hero-rise .56s cubic-bezier(.22,1,.36,1) .22s both}
@@ -154,16 +154,31 @@
 .cart-toast-close{background:none;border:0;color:#7f9fa9;padding:4px;display:grid;place-items:center}
 .cart-toast-close:hover{color:#fff}
 
-/* Aquatic Page Transition (bubbles + swift fish silhouettes) */
-@keyframes pt-veil-sweep{0%{opacity:0}22%{opacity:1}100%{opacity:0}}
-@keyframes pt-bubble-rise{0%{opacity:0;transform:translateY(14vh) scale(.55)}25%{opacity:.85}100%{opacity:0;transform:translateY(-108vh) scale(1.18)}}
-@keyframes pt-fish-swim{0%{opacity:0;transform:translateX(-12vw) translateY(0)}18%{opacity:.52}78%{opacity:.45}100%{opacity:0;transform:translateX(116vw) translateY(-18px)}}
+/* Liquid Wave Page Transition (organic ocean crest + micro-effervescence) */
+@keyframes pt-wave-sweep{
+  0%{transform:translate3d(0,104vh,0)}
+  46%{transform:translate3d(0,-6vh,0)}
+  100%{transform:translate3d(0,-132vh,0)}
+}
+@keyframes pt-caustic-shift{
+  0%{opacity:0;transform:translateX(-12%) skewX(-12deg)}
+  45%{opacity:.55}
+  100%{opacity:0;transform:translateX(14%) skewX(-12deg)}
+}
+@keyframes pt-micro-float{
+  0%{opacity:0;transform:translate3d(0,18px,0) scale(.6)}
+  35%{opacity:.7}
+  100%{opacity:0;transform:translate3d(var(--drift,6px),-46px,0) scale(1.1)}
+}
 
 .page-transition{position:fixed;inset:0;z-index:120;pointer-events:none;overflow:hidden}
-.pt-veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(14,88,106,.48),rgba(2,14,22,.82));backdrop-filter:blur(3px);animation:pt-veil-sweep .48s cubic-bezier(.22,1,.36,1) forwards}
-.pt-bubbles,.pt-school{position:absolute;inset:0}
-.pt-bubble{position:absolute;bottom:-20px;border-radius:50%;border:1.5px solid rgba(110,247,241,.75);background:radial-gradient(circle at 30% 30%,rgba(220,255,254,.65),rgba(25,228,223,.12) 60%,transparent);box-shadow:0 0 12px rgba(25,228,223,.32);animation-name:pt-bubble-rise;animation-timing-function:cubic-bezier(.22,1,.36,1);animation-fill-mode:forwards}
-.pt-fish{position:absolute;left:0;color:#27e6df;filter:drop-shadow(0 0 10px rgba(25,228,223,.45));animation-name:pt-fish-swim;animation-timing-function:cubic-bezier(.25,.8,.25,1);animation-fill-mode:forwards}
+.pt-wave-sheet{position:absolute;left:0;right:0;top:0;height:122vh;display:flex;flex-direction:column;will-change:transform;animation:pt-wave-sweep .54s cubic-bezier(.65,0,.35,1) forwards}
+.pt-wave-edge{display:block;width:100%;height:72px;flex-shrink:0}
+.pt-wave-top{margin-bottom:-1px;filter:drop-shadow(0 -6px 18px rgba(25,228,223,.24))}
+.pt-wave-bottom{margin-top:-1px}
+.pt-wave-body{position:relative;flex:1;overflow:hidden;background:linear-gradient(180deg,#041824 0%,#072838 45%,#031019 100%)}
+.pt-caustic{position:absolute;inset:-20% -10%;background:radial-gradient(ellipse 46% 32% at 50% 35%,rgba(34,228,223,.18),transparent 70%),linear-gradient(110deg,transparent 25%,rgba(95,248,242,.08) 48%,transparent 72%);animation:pt-caustic-shift .54s ease-out forwards}
+.pt-micro-bubble{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(235,255,255,.9),rgba(25,228,223,.35) 65%,transparent);box-shadow:0 0 8px rgba(25,228,223,.35);animation:pt-micro-float .48s ease-out forwards}
 
-@media(max-width:900px){.nav a::before{display:none}}
+@media(max-width:900px){.nav a::before{display:none}.pt-wave-edge{height:48px}}
 @media(prefers-reduced-motion:reduce){.page-transition,.cart-btn.cart-bump::after{display:none!important}.header-enter,.route-view,.hero-content>*,.page-hero .container>*,.universe-hero .container>*,.cart-item,.cart-toast{animation:none!important}}
