@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, Heart, ShoppingBag, Menu, X, MessageCircle, Instagram } from 'lucide-react';
+import { ArrowRight, Search, Heart, ShoppingBag, Menu, X, MessageCircle, Globe } from 'lucide-react';
 import { useStore } from '../store';
 import { buildWhatsAppUrl, storeConfig } from '../data/storeConfig';
 
@@ -142,7 +142,7 @@ export function Footer() {
         <div className="footer-bottom container">
           <span>© {new Date().getFullYear()} DOCE MAR AQUARISMO</span>
           <a href={storeConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="footer-social">
-            <Instagram size={13} /> {storeConfig.instagramHandle}
+            <Globe size={13} /> {storeConfig.instagramHandle}
           </a>
           <span>FEITO PARA QUEM AMA A VIDA.</span>
         </div>

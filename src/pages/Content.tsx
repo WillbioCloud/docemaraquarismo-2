@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Globe, MessageCircle } from 'lucide-react';
 import { products } from '../data/catalog';
 import { buildWhatsAppUrl, optimizedStill, storeConfig } from '../data/storeConfig';
 import { ProductCard } from '../components/ProductCard';
@@ -197,7 +197,7 @@ export function Contact() {
           rel="noopener noreferrer"
           className="contact-card"
         >
-          <Instagram size={22} />
+          <Globe size={22} />
           <div>
             <strong>Instagram</strong>
             <span>{storeConfig.instagramHandle}</span>
