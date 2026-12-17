@@ -1,4 +1,164 @@
-import {useEffect,useState} from 'react';import {Link,NavLink,useNavigate} from 'react-router-dom';import {ArrowRight,Search,UserRound,Heart,ShoppingBag,Menu,X} from 'lucide-react';import {useStore} from '../store';
-export function Logo(){return <Link to="/" className="logo" aria-label="Doce Mar Aquarismo, início"><span className="logo-mark"><i></i><i></i><i></i></span><span><b>DOCE MAR</b><small>AQUARISMO</small></span></Link>}
-export function Header(){const [scrolled,setScrolled]=useState(false),[menu,setMenu]=useState(false),[search,setSearch]=useState(false),[q,setQ]=useState('');const nav=useNavigate();const {cart,favorites}=useStore();useEffect(()=>{const f=()=>setScrolled(window.scrollY>40);window.addEventListener('scroll',f);return()=>window.removeEventListener('scroll',f)},[]);const count=Object.values(cart).reduce((a,b)=>a+b,0);return <header className={'header '+(scrolled?'scrolled':'')}><div className="header-inner"><Logo/><nav className={menu?'nav open':'nav'} aria-label="Navegação principal">{[['Início','/'],['Produtos','/produtos'],['Água doce','/agua-doce'],['Água salgada','/agua-salgada'],['Equipamentos','/equipamentos'],['Ofertas','/ofertas']].map(([n,l])=><NavLink key={l} onClick={()=>setMenu(false)} to={l} end={l==='/'}>{n}{['Produtos','Água doce','Água salgada','Equipamentos'].includes(n)&&<span className="chevron">⌄</span>}</NavLink>)}</nav><div className="header-actions"><button aria-label="Pesquisar" onClick={()=>setSearch(!search)}><Search size={21}/></button><Link aria-label="Minha conta" to="/login"><UserRound size={21}/></Link><Link className="desktop-action" aria-label={`Favoritos, ${favorites.length} itens`} to="/favoritos"><Heart size={20}/>{favorites.length>0&&<em>{favorites.length}</em>}</Link><Link aria-label={`Carrinho, ${count} itens`} to="/carrinho"><ShoppingBag size={20}/>{count>0&&<em>{count}</em>}</Link><button className="menu-button" aria-label="Abrir menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></div>{search&&<form className="search-bar" onSubmit={e=>{e.preventDefault();nav('/busca?q='+encodeURIComponent(q));setSearch(false)}}><Search size={19}/><input autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder="O que você está procurando?" aria-label="Pesquisar produtos"/><button>Buscar <ArrowRight size={17}/></button></form>}</header>}
-export function Footer(){return <footer><div className="footer-top container"><div><Logo/><p>Um universo vivo, feito para quem<br/>ama a vida em cada detalhe.</p></div><div><h4>EXPLORE</h4><Link to="/produtos">Todos os produtos</Link><Link to="/agua-doce">Água doce</Link><Link to="/agua-salgada">Água salgada</Link><Link to="/categorias">Categorias</Link></div><div><h4>DOCE MAR</h4><Link to="/sobre">Sobre nós</Link><Link to="/blog">Conteúdos</Link><Link to="/contato">Contato</Link></div><div><h4>SUA CONTA</h4><Link to="/login">Minha conta</Link><Link to="/favoritos">Favoritos</Link><Link to="/carrinho">Carrinho</Link></div><div className="footer-note"><h4>CONTINUE EXPLORANDO</h4><p>Inspiração para um universo em equilíbrio.</p><Link to="/blog" className="text-link">Conheça nossos conteúdos <ArrowRight size={15}/></Link></div></div><div className="footer-bottom container"><span>© 2026 DOCE MAR AQUARISMO</span><span>Uma experiência demonstrativa. Produtos e preços fictícios.</span><span>FEITO PARA QUEM AMA A VIDA.</span></div></footer>}
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { ArrowRight, Search, Heart, ShoppingBag, Menu, X, MessageCircle, Instagram } from 'lucide-react';
+import { useStore } from '../store';
+import { buildWhatsAppUrl, storeConfig } from '../data/storeConfig';
+
+export function Logo() {
+  return (
+    <Link to="/" className="logo" aria-label="Doce Mar Aquarismo, início">
+      <span className="logo-mark"><i></i><i></i><i></i></span>
+      <span><b>DOCE MAR</b><small>AQUARISMO</small></span>
+    </Link>
+  );
+}
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [q, setQ] = useState('');
+  const nav = useNavigate();
+  const { cart, favorites } = useStore();
+
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
+  }, []);
+
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+
+  return (
+    <header className={'header ' + (scrolled ? 'scrolled' : '')}>
+      <div className="header-inner">
+        <Logo />
+        <nav className={menu ? 'nav open' : 'nav'} aria-label="Navegação principal">
+          {[
+            ['Início', '/'],
+            ['Produtos', '/produtos'],
+            ['Água doce', '/agua-doce'],
+            ['Água salgada', '/agua-salgada'],
+            ['Equipamentos', '/equipamentos'],
+            ['Contato', '/contato'],
+          ].map(([n, l]) => (
+            <NavLink key={l} onClick={() => setMenu(false)} to={l} end={l === '/'}>
+              {n}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="header-actions">
+          <button type="button" aria-label="Pesquisar" onClick={() => setSearch(!search)}>
+            <Search size={20} />
+          </button>
+          <Link className="desktop-action" aria-label={`Favoritos, ${favorites.length} itens`} to="/favoritos">
+            <Heart size={19} />
+            {favorites.length > 0 && <em>{favorites.length}</em>}
+          </Link>
+          <Link aria-label={`Pedido, ${count} itens`} to="/carrinho">
+            <ShoppingBag size={19} />
+            {count > 0 && <em>{count}</em>}
+          </Link>
+          <button type="button" className="menu-button" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenu(!menu)}>
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </div>
+      {search && (
+        <form
+          className="search-bar"
+          onSubmit={e => {
+            e.preventDefault();
+            nav('/busca?q=' + encodeURIComponent(q));
+            setSearch(false);
+          }}
+        >
+          <Search size={19} />
+          <input
+            autoFocus
+            value={q}
+            onChange={e => setQ(e.target.value)}
+            placeholder="Busque por corais, peixes, marcas..."
+            aria-label="Pesquisar produtos"
+          />
+          <button type="submit">
+            Buscar <ArrowRight size={17} />
+          </button>
+        </form>
+      )}
+    </header>
+  );
+}
+
+export function Footer() {
+  const waUrl = buildWhatsAppUrl('Olá, Doce Mar Aquarismo! Vim pelo site e gostaria de falar com a loja.');
+
+  return (
+    <>
+      <footer>
+        <div className="footer-top container">
+          <div>
+            <Logo />
+            <p>
+              Um universo vivo, feito para quem<br />
+              ama a vida em cada detalhe.
+            </p>
+          </div>
+          <div>
+            <h4>EXPLORE</h4>
+            <Link to="/produtos">Todos os produtos</Link>
+            <Link to="/agua-doce">Água doce</Link>
+            <Link to="/agua-salgada">Água salgada</Link>
+            <Link to="/categorias">Categorias</Link>
+          </div>
+          <div>
+            <h4>DOCE MAR</h4>
+            <Link to="/sobre">Sobre nós</Link>
+            <Link to="/blog">Conteúdos</Link>
+            <Link to="/contato">Contato</Link>
+          </div>
+          <div>
+            <h4>SEU PEDIDO</h4>
+            <Link to="/carrinho">Meu pedido</Link>
+            <Link to="/favoritos">Favoritos</Link>
+            <a href={storeConfig.instagramUrl} target="_blank" rel="noopener noreferrer">
+              Instagram {storeConfig.instagramHandle}
+            </a>
+          </div>
+          <div className="footer-note">
+            <h4>ATENDIMENTO</h4>
+            <p>Dúvidas sobre espécies, compatibilidade ou envio? Fale direto com a loja.</p>
+            {waUrl ? (
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+                Chamar no WhatsApp <ArrowRight size={15} />
+              </a>
+            ) : (
+              <Link to="/contato" className="text-link">
+                Falar com a Doce Mar <ArrowRight size={15} />
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="footer-bottom container">
+          <span>© {new Date().getFullYear()} DOCE MAR AQUARISMO</span>
+          <a href={storeConfig.instagramUrl} target="_blank" rel="noopener noreferrer" className="footer-social">
+            <Instagram size={13} /> {storeConfig.instagramHandle}
+          </a>
+          <span>FEITO PARA QUEM AMA A VIDA.</span>
+        </div>
+      </footer>
+      {waUrl && (
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="floating-wa"
+          aria-label="Falar com a Doce Mar no WhatsApp"
+        >
+          <MessageCircle size={22} />
+          <span>WhatsApp</span>
+        </a>
+      )}
+    </>
+  );
+}
