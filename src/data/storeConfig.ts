@@ -1,6 +1,7 @@
 import { posterRoot } from './aquarium';
 
-const rawWhatsApp = (import.meta.env.VITE_WHATSAPP_NUMBER || '').replace(/\D/g, '');
+const DEFAULT_WHATSAPP = '5561992860594';
+const rawWhatsApp = (import.meta.env.VITE_WHATSAPP_NUMBER || DEFAULT_WHATSAPP).replace(/\D/g, '');
 const rawInstagram = (import.meta.env.VITE_INSTAGRAM_HANDLE || 'docemar.aquarismo').replace(/^@/, '');
 
 export const storeConfig = {

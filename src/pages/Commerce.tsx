@@ -139,6 +139,7 @@ export function ProductDetails() {
   const { slug } = useParams();
   const p = products.find(x => x.id === slug);
   const { add, toggle, favorites } = useStore();
+  const [justAdded, setJustAdded] = useState(false);
   if (!p) return <NotFound />;
 
   const isFav = favorites.includes(p.id);
@@ -176,8 +177,20 @@ export function ProductDetails() {
           <p className="detail-price">{money(p.price)}</p>
           <p className="detail-description">{p.description}</p>
           <div className="detail-actions">
-            <button type="button" className="button primary" onClick={() => add(p.id)}>
-              Adicionar ao pedido <Plus size={18} />
+            <button
+              type="button"
+              className={'button primary' + (justAdded ? ' btn-added' : '')}
+              onClick={() => {
+                add(p.id);
+                setJustAdded(true);
+                window.setTimeout(() => setJustAdded(false), 950);
+              }}
+            >
+              {justAdded ? (
+                <>Adicionado ao pedido <Check size={18} /></>
+              ) : (
+                <>Adicionar ao pedido <Plus size={18} /></>
+              )}
             </button>
             <button
               type="button"
@@ -234,8 +247,17 @@ export function ProductDetails() {
 
 export function Cart() {
   const { cart, change } = useStore();
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const items = products.filter(p => cart[p.id]);
   const total = items.reduce((s, p) => s + p.price * cart[p.id], 0);
+
+  const removeWithMotion = (id: string) => {
+    setRemovingId(id);
+    window.setTimeout(() => {
+      change(id, 0);
+      setRemovingId(curr => (curr === id ? null : curr));
+    }, 240);
+  };
 
   return (
     <main className="container simple-page">
@@ -248,8 +270,12 @@ export function Cart() {
       {items.length ? (
         <div className="cart-layout">
           <div>
-            {items.map(p => (
-              <div className="cart-item" key={p.id}>
+            {items.map((p, idx) => (
+              <div
+                className={'cart-item' + (removingId === p.id ? ' removing' : '')}
+                style={{ animationDelay: `${idx * 45}ms` }}
+                key={p.id}
+              >
                 <Link to={'/produtos/' + p.id}>
                   {p.imageUrl ? (
                     <img src={p.imageUrl} alt={p.name} className="product-photo" />
@@ -263,15 +289,19 @@ export function Cart() {
                   <strong>{money(p.price)}</strong>
                 </div>
                 <div className="quantity">
-                  <button type="button" aria-label="Diminuir quantidade" onClick={() => change(p.id, cart[p.id] - 1)}>
+                  <button
+                    type="button"
+                    aria-label="Diminuir quantidade"
+                    onClick={() => (cart[p.id] <= 1 ? removeWithMotion(p.id) : change(p.id, cart[p.id] - 1))}
+                  >
                     <Minus size={15} />
                   </button>
-                  {cart[p.id]}
+                  <span key={cart[p.id]} className="qty-pop">{cart[p.id]}</span>
                   <button type="button" aria-label="Aumentar quantidade" onClick={() => change(p.id, cart[p.id] + 1)}>
                     <Plus size={15} />
                   </button>
                 </div>
-                <button type="button" className="plain" aria-label="Remover" onClick={() => change(p.id, 0)}>
+                <button type="button" className="plain" aria-label="Remover" onClick={() => removeWithMotion(p.id)}>
                   <Trash2 size={18} />
                 </button>
               </div>
