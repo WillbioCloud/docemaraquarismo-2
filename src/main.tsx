@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Header, Footer } from './components/Layout';
+import { PageTransition } from './components/PageTransition';
 import { Store } from './store';
 import './styles/main.css';
 import Home from './pages/Home';
@@ -47,35 +48,38 @@ function App() {
   return (
     <>
       <Header />
-      <Suspense fallback={<div className="loading">MERGULHANDO...</div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/produtos" element={<Catalog />} />
-          <Route path="/produtos/:slug" element={<Detail />} />
-          <Route path="/busca" element={<Catalog title="Busca" />} />
-          <Route path="/categorias" element={<Categories />} />
-          <Route path="/categorias/:slug" element={<Category />} />
-          <Route path="/agua-doce" element={<Universe />} />
-          <Route path="/agua-salgada" element={<Universe salt />} />
-          {categoryRoutes.map(([path, title, category]) => (
-            <Route key={path} path={'/' + path} element={<Catalog title={title} category={category} />} />
-          ))}
-          <Route path="/ofertas" element={<Catalog title="Ofertas" />} />
-          <Route path="/marcas" element={<Catalog title="Marcas" />} />
-          <Route path="/marcas/:slug" element={<Catalog title="Marca" />} />
-          <Route path="/carrinho" element={<Cart />} />
-          <Route path="/favoritos" element={<Favorites />} />
-          <Route path="/checkout" element={<Checkout />} />
-          <Route path="/login" element={<Account />} />
-          <Route path="/cadastro" element={<Account register />} />
-          <Route path="/minha-conta/*" element={<Account />} />
-          <Route path="/sobre" element={<About />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/:slug" element={<Article />} />
-          <Route path="/contato" element={<Contact />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <PageTransition />
+      <div key={pathname} className="route-view">
+        <Suspense fallback={<div className="loading">MERGULHANDO...</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/produtos" element={<Catalog />} />
+            <Route path="/produtos/:slug" element={<Detail />} />
+            <Route path="/busca" element={<Catalog title="Busca" />} />
+            <Route path="/categorias" element={<Categories />} />
+            <Route path="/categorias/:slug" element={<Category />} />
+            <Route path="/agua-doce" element={<Universe />} />
+            <Route path="/agua-salgada" element={<Universe salt />} />
+            {categoryRoutes.map(([path, title, category]) => (
+              <Route key={path} path={'/' + path} element={<Catalog title={title} category={category} />} />
+            ))}
+            <Route path="/ofertas" element={<Catalog title="Ofertas" />} />
+            <Route path="/marcas" element={<Catalog title="Marcas" />} />
+            <Route path="/marcas/:slug" element={<Catalog title="Marca" />} />
+            <Route path="/carrinho" element={<Cart />} />
+            <Route path="/favoritos" element={<Favorites />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/login" element={<Account />} />
+            <Route path="/cadastro" element={<Account register />} />
+            <Route path="/minha-conta/*" element={<Account />} />
+            <Route path="/sobre" element={<About />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/:slug" element={<Article />} />
+            <Route path="/contato" element={<Contact />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </div>
       <Footer />
     </>
   );

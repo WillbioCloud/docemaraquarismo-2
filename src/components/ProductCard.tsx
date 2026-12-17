@@ -1,4 +1,5 @@
-import { Heart, Plus, ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { Heart, Plus, Check, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { money, type Product } from '../data/catalog';
 import { useStore } from '../store';
@@ -16,6 +17,7 @@ export function ProductArt({ type }: { type: string }) {
 
 export function ProductCard({ product: p }: { product: Product }) {
   const { add, toggle, favorites } = useStore();
+  const [justAdded, setJustAdded] = useState(false);
   const isFav = favorites.includes(p.id);
   const stockLabel =
     p.stock === 1
@@ -23,6 +25,12 @@ export function ProductCard({ product: p }: { product: Product }) {
       : p.stock && p.stock <= 3
         ? `Últimas ${p.stock} unidades`
         : 'Pronta entrega';
+
+  const handleAdd = () => {
+    add(p.id);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 850);
+  };
 
   return (
     <article className="product-card">
@@ -65,11 +73,11 @@ export function ProductCard({ product: p }: { product: Product }) {
           </div>
           <button
             type="button"
-            className="add"
+            className={'add' + (justAdded ? ' added' : '')}
             aria-label={'Adicionar ' + p.name + ' ao pedido'}
-            onClick={() => add(p.id)}
+            onClick={handleAdd}
           >
-            <Plus size={19} />
+            {justAdded ? <Check size={19} /> : <Plus size={19} />}
           </button>
         </div>
       </div>

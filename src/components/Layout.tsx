@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ArrowRight, Search, Heart, ShoppingBag, Menu, X, MessageCircle, Instagram } from 'lucide-react';
 import { useStore } from '../store';
 import { buildWhatsAppUrl, storeConfig } from '../data/storeConfig';
+import { CartToast } from './CartToast';
 
 export function Logo() {
   return (
@@ -18,8 +19,10 @@ export function Header() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState('');
+  const [bumping, setBumping] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const nav = useNavigate();
-  const { cart, favorites } = useStore();
+  const { cart, favorites, cartPulse } = useStore();
 
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 40);
@@ -27,10 +30,30 @@ export function Header() {
     return () => window.removeEventListener('scroll', f);
   }, []);
 
+  useEffect(() => {
+    if (!cartPulse) return;
+    setBumping(true);
+    const t = window.setTimeout(() => setBumping(false), 520);
+    return () => window.clearTimeout(t);
+  }, [cartPulse]);
+
+  useEffect(() => {
+    if (!search) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearch(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [search]);
+
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
 
   return (
-    <header className={'header ' + (scrolled ? 'scrolled' : '')}>
+    <header className={'header header-enter ' + (scrolled ? 'scrolled' : '')}>
       <div className="header-inner">
         <Logo />
         <nav className={menu ? 'nav open' : 'nav'} aria-label="Navegação principal">
@@ -48,44 +71,59 @@ export function Header() {
           ))}
         </nav>
         <div className="header-actions">
-          <button type="button" aria-label="Pesquisar" onClick={() => setSearch(!search)}>
-            <Search size={20} />
+          <button
+            type="button"
+            className={search ? 'is-active' : undefined}
+            aria-label={search ? 'Fechar busca' : 'Pesquisar'}
+            aria-expanded={search}
+            onClick={() => setSearch(s => !s)}
+          >
+            {search ? <X size={19} /> : <Search size={20} />}
           </button>
           <Link className="desktop-action" aria-label={`Favoritos, ${favorites.length} itens`} to="/favoritos">
             <Heart size={19} />
             {favorites.length > 0 && <em>{favorites.length}</em>}
           </Link>
-          <Link aria-label={`Pedido, ${count} itens`} to="/carrinho">
+          <Link
+            className={'cart-btn' + (bumping ? ' cart-bump' : '')}
+            aria-label={`Pedido, ${count} itens`}
+            to="/carrinho"
+          >
             <ShoppingBag size={19} />
-            {count > 0 && <em>{count}</em>}
+            {count > 0 && <em key={count}>{count}</em>}
           </Link>
-          <button type="button" className="menu-button" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenu(!menu)}>
+          <button
+            type="button"
+            className="menu-button"
+            aria-label={menu ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setMenu(!menu)}
+          >
             {menu ? <X /> : <Menu />}
           </button>
         </div>
       </div>
-      {search && (
-        <form
-          className="search-bar"
-          onSubmit={e => {
-            e.preventDefault();
-            nav('/busca?q=' + encodeURIComponent(q));
-            setSearch(false);
-          }}
-        >
-          <Search size={19} />
-          <input
-            autoFocus
-            value={q}
-            onChange={e => setQ(e.target.value)}
-            placeholder="Busque por corais, peixes, marcas..."
-            aria-label="Pesquisar produtos"
-          />
-          <button type="submit">
-            Buscar <ArrowRight size={17} />
-          </button>
-        </form>
-      )}
+      <form
+        className={'search-bar' + (search ? ' open' : '')}
+        aria-hidden={!search}
+        onSubmit={e => {
+          e.preventDefault();
+          nav('/busca?q=' + encodeURIComponent(q));
+          setSearch(false);
+        }}
+      >
+        <Search size={19} />
+        <input
+          ref={inputRef}
+          tabIndex={search ? 0 : -1}
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          placeholder="Busque por corais, peixes, marcas..."
+          aria-label="Pesquisar produtos"
+        />
+        <button type="submit" tabIndex={search ? 0 : -1}>
+          Buscar <ArrowRight size={17} />
+        </button>
+      </form>
     </header>
   );
 }
@@ -147,6 +185,7 @@ export function Footer() {
           <span>FEITO PARA QUEM AMA A VIDA.</span>
         </div>
       </footer>
+      <CartToast />
       {waUrl && (
         <a
           href={waUrl}
