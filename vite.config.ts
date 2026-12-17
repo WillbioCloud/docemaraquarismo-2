@@ -3,9 +3,11 @@ import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const DEFAULT_HERO_VIDEO = 'https://res.cloudinary.com/dxplpg36m/video/upload/v1797200945/docemaraquarismo_vfjcfn.webm'
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'HERO_VIDEO_')
-  const tank = env.HERO_VIDEO_TANK
+  const tank = env.HERO_VIDEO_TANK || DEFAULT_HERO_VIDEO
   if (tank && !/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/.+\.webm$/i.test(tank)) {
     throw new Error('Configure HERO_VIDEO_TANK com a URL WebM do aquário no Cloudinary.')
   }
